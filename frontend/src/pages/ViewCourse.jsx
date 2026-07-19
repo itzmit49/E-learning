@@ -31,7 +31,7 @@ export default function ViewCourse() {
     setChatLoading(true);
 
     try {
-      const res = await fetch('http://localhost:5000/api/chat', {
+      const res = await fetch('https://e-learning-2-90zq.onrender.com/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courseId: id, message: inputMsg, history: messages.slice(1) }) // slice(1) to avoid sending initial generic greeting
@@ -52,7 +52,7 @@ export default function ViewCourse() {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/courses/${id}`);
+        const res = await fetch(`https://e-learning-2-90zq.onrender.com/api/courses/${id}`);
         if (!res.ok) throw new Error('Failed to fetch course');
         const data = await res.json();
         setCourse(data);
@@ -67,7 +67,7 @@ export default function ViewCourse() {
 
   const toggleLesson = async (lessonId, currentStatus) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/courses/${id}/lesson/${lessonId}`, {
+      const res = await fetch(`https://e-learning-2-90zq.onrender.com/api/courses/${id}/lesson/${lessonId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ completed: !currentStatus })

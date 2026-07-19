@@ -49,7 +49,7 @@ export default function CreateDeck() {
     data.append('sessionId', getSessionId());
 
     try {
-      const res = await fetch('http://localhost:5000/api/generate', {
+      const res = await fetch('https://e-learning-2-90zq.onrender.com/api/generate', {
         method: 'POST',
         body: data,
       });

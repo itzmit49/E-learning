@@ -41,7 +41,7 @@ export default function CreateCourse() {
     data.append('sessionId', getSessionId());
 
     try {
-      const res = await fetch('http://localhost:5000/api/generate/course', {
+      const res = await fetch('https://e-learning-2-90zq.onrender.com/api/generate/course', {
         method: 'POST',
         body: data,
       });

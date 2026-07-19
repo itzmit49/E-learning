@@ -23,7 +23,7 @@ export default function StudyDeck() {
 
   const fetchDeck = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/decks/${id}?sessionId=${getSessionId()}`);
+      const res = await fetch(`https://e-learning-2-90zq.onrender.com/api/decks/${id}?sessionId=${getSessionId()}`);
       if (!res.ok) throw new Error('Failed to load deck');
       const data = await res.json();
       setDeck(data.deck);
@@ -65,7 +65,7 @@ export default function StudyDeck() {
     setDeck({ ...deck, cards: updatedCards });
     
     try {
-      await fetch(`http://localhost:5000/api/decks/${id}?sessionId=${getSessionId()}`, {
+      await fetch(`https://e-learning-2-90zq.onrender.com/api/decks/${id}?sessionId=${getSessionId()}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cards: updatedCards })

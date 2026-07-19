@@ -15,8 +15,8 @@ export default function Dashboard() {
   const fetchDecks = async () => {
     try {
       const [resDecks, resCourses] = await Promise.all([
-        fetch(`http://localhost:5000/api/decks?sessionId=${getSessionId()}`),
-        fetch(`http://localhost:5000/api/courses`)
+        fetch(`https://e-learning-2-90zq.onrender.com/api/decks?sessionId=${getSessionId()}`),
+        fetch(`https://e-learning-2-90zq.onrender.com/api/courses`)
       ]);
       const dataDecks = await resDecks.json();
       const dataCourses = await resCourses.json();
@@ -39,7 +39,7 @@ export default function Dashboard() {
     if (!window.confirm('Are you sure you want to delete this deck?')) return;
     
     try {
-      await fetch(`http://localhost:5000/api/decks/${id}?sessionId=${getSessionId()}`, { method: 'DELETE' });
+      await fetch(`https://e-learning-2-90zq.onrender.com/api/decks/${id}?sessionId=${getSessionId()}`, { method: 'DELETE' });
       setDecks(decks.filter(d => d._id !== id));
     } catch (error) {
       console.error('Failed to delete deck:', error);
@@ -52,7 +52,7 @@ export default function Dashboard() {
     if (!window.confirm('Are you sure you want to delete this course?')) return;
     
     try {
-      await fetch(`http://localhost:5000/api/courses/${id}`, { method: 'DELETE' });
+      await fetch(`https://e-learning-2-90zq.onrender.com/api/courses/${id}`, { method: 'DELETE' });
       setCourses(courses.filter(c => c._id !== id));
     } catch (error) {
       console.error('Failed to delete course:', error);
