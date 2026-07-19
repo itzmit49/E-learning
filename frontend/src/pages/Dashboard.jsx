@@ -5,6 +5,7 @@ import { getSessionId } from '../lib/session';
 
 export default function Dashboard() {
   const [decks, setDecks] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,13 +14,20 @@ export default function Dashboard() {
 
   const fetchDecks = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/decks?sessionId=${getSessionId()}`);
-      const data = await res.json();
-      if (data.success) {
-        setDecks(data.decks);
+      const [resDecks, resCourses] = await Promise.all([
+        fetch(`http://localhost:5000/api/decks?sessionId=${getSessionId()}`),
+        fetch(`http://localhost:5000/api/courses`)
+      ]);
+      const dataDecks = await resDecks.json();
+      const dataCourses = await resCourses.json();
+      if (dataDecks.success) {
+        setDecks(dataDecks.decks);
+      }
+      if (dataCourses.success) {
+        setCourses(dataCourses.courses);
       }
     } catch (error) {
-      console.error('Failed to fetch decks:', error);
+      console.error('Failed to fetch data:', error);
     } finally {
       setLoading(false);
     }
@@ -38,6 +46,44 @@ export default function Dashboard() {
     }
   };
 
+  const handleDeleteCourse = async (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm('Are you sure you want to delete this course?')) return;
+    
+    try {
+      await fetch(`http://localhost:5000/api/courses/${id}`, { method: 'DELETE' });
+      setCourses(courses.filter(c => c._id !== id));
+    } catch (error) {
+      console.error('Failed to delete course:', error);
+    }
+  };
+
+  const getCourseProgress = (course) => {
+    let total = 0;
+    let completed = 0;
+    course.chapters?.forEach(c => c.topics?.forEach(t => t.subtopics?.forEach(s => s.lessons?.forEach(l => {
+      total++;
+      if (l.completed) completed++;
+    }))));
+    return total === 0 ? 0 : Math.round((completed / total) * 100);
+  };
+
+  const formatTime = (seconds) => {
+    if (!seconds) return '0m';
+    const m = Math.floor(seconds / 60);
+    const h = Math.floor(m / 60);
+    if (h > 0) return `${h}h ${m % 60}m`;
+    return `${m}m`;
+  };
+
+  const getAvgQuizScore = (course) => {
+    if (!course.quizScores || Object.keys(course.quizScores).length === 0) return 'N/A';
+    const scores = Object.values(course.quizScores);
+    const sum = scores.reduce((a, b) => a + b, 0);
+    return Math.round(sum / scores.length) + '%';
+  };
+
   const colors = ['bg-primary-red', 'bg-primary-blue', 'bg-primary-yellow'];
 
   return (
@@ -52,13 +98,22 @@ export default function Dashboard() {
             </div>
             <h1 className="text-2xl font-black tracking-tighter uppercase">FlashForge</h1>
           </div>
-          <Link 
-            to="/create"
-            className="inline-flex items-center px-6 py-3 border-2 border-black text-sm font-bold uppercase tracking-wider rounded-none shadow-[4px_4px_0px_0px_black] text-white bg-primary-red hover:bg-primary-red/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 ease-out"
-          >
-            <Plus className="w-5 h-5 mr-2 stroke-[3]" />
-            New Deck
-          </Link>
+          <div className="flex gap-4">
+            <Link 
+              to="/create-course"
+              className="inline-flex items-center px-6 py-3 border-2 border-black text-sm font-bold uppercase tracking-wider rounded-none shadow-[4px_4px_0px_0px_black] text-white bg-primary-blue hover:bg-primary-blue/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 ease-out"
+            >
+              <Plus className="w-5 h-5 mr-2 stroke-[3]" />
+              New Course
+            </Link>
+            <Link 
+              to="/create"
+              className="inline-flex items-center px-6 py-3 border-2 border-black text-sm font-bold uppercase tracking-wider rounded-none shadow-[4px_4px_0px_0px_black] text-white bg-primary-red hover:bg-primary-red/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 ease-out"
+            >
+              <Plus className="w-5 h-5 mr-2 stroke-[3]" />
+              New Deck
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -132,6 +187,85 @@ export default function Dashboard() {
                       <div className={`absolute left-0 top-0 h-full border-r-2 border-black ${accentColor}`} style={{ width: `${progress}%` }} />
                     </div>
                     <span className="text-sm font-black uppercase tracking-wider text-black">{progress}%</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="mt-16 mb-12 bg-primary-blue border-4 border-black p-8 shadow-[8px_8px_0px_0px_black] relative overflow-hidden">
+          <div className="relative z-10">
+            <h2 className="text-4xl sm:text-6xl font-black tracking-tighter uppercase text-white leading-[0.9]">Your Study<br/>Courses</h2>
+            <p className="mt-4 text-xl font-medium text-white max-w-xl">Deep dive into structured learning.</p>
+          </div>
+          <div className="absolute right-0 top-0 w-64 h-64 bg-primary-yellow rounded-full border-4 border-black translate-x-1/3 -translate-y-1/3 opacity-20" />
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-white rounded-none h-48 border-4 border-black shadow-[8px_8px_0px_0px_black]" />
+            ))}
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="text-center py-24 bg-white rounded-none border-4 border-black shadow-[8px_8px_0px_0px_black] relative">
+            <div className="w-16 h-16 mx-auto bg-primary-yellow border-4 border-black rounded-full flex items-center justify-center mb-6 shadow-[4px_4px_0px_0px_black]">
+              <BookOpen className="h-8 w-8 text-black stroke-[2]" />
+            </div>
+            <h3 className="text-3xl font-black uppercase tracking-tight text-black mb-2">No courses yet</h3>
+            <p className="text-lg font-medium text-black max-w-sm mx-auto mb-8">Get started by generating an AI-powered course.</p>
+            <Link
+              to="/create-course"
+              className="inline-flex items-center px-8 py-4 border-2 border-black text-sm font-bold uppercase tracking-wider rounded-none shadow-[4px_4px_0px_0px_black] text-black bg-primary-yellow hover:bg-primary-yellow/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 ease-out"
+            >
+              <Plus className="w-5 h-5 mr-2 stroke-[3]" />
+              Generate Course
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {courses.map((course, index) => {
+              const accentColor = colors[index % colors.length];
+
+              return (
+                <Link key={course._id} to={`/course/${course._id}`} className="group relative bg-white rounded-none p-6 border-4 border-black shadow-[8px_8px_0px_0px_black] hover:-translate-y-2 hover:shadow-[12px_12px_0px_0px_black] transition-all duration-200 ease-out">
+                  <div className={`absolute top-0 right-0 w-6 h-6 border-l-4 border-b-4 border-black ${accentColor}`} />
+                  <button 
+                    onClick={(e) => handleDeleteCourse(e, course._id)}
+                    className="absolute top-8 right-4 p-2 bg-white border-2 border-black opacity-0 group-hover:opacity-100 hover:bg-primary-red hover:text-white text-black shadow-[2px_2px_0px_0px_black] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 rounded-none z-10"
+                  >
+                    <Trash2 className="w-4 h-4 stroke-[2]" />
+                  </button>
+                  <div className="mb-6 pt-2">
+                    <span className={`inline-flex items-center px-3 py-1 border-2 border-black text-xs font-bold uppercase tracking-widest bg-white text-black mb-4 shadow-[2px_2px_0px_0px_black]`}>
+                      {course.difficultyLevel}
+                    </span>
+                    <h3 className="text-2xl font-black uppercase tracking-tight text-black line-clamp-2 mb-2 leading-tight">{course.title}</h3>
+                    <p className="text-base font-medium text-black line-clamp-1">{course.estimatedLearningTime || 'Self-paced'}</p>
+                  </div>
+                  <div className="mt-6 pt-6 border-t-4 border-black grid grid-cols-2 gap-4 text-sm font-bold uppercase text-black">
+                    <div className="flex items-center">
+                      <Layers className="w-4 h-4 mr-2" />
+                      {course.chapters?.length || 0} Chapters
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="w-4 h-4 mr-2" />
+                      {formatTime(course.timeSpentSeconds)} Spent
+                    </div>
+                    <div className="flex items-center col-span-2">
+                      <span className="mr-2">Avg Quiz Score:</span>
+                      <span className={`${getAvgQuizScore(course) === 'N/A' ? 'text-gray-500' : 'text-primary-green'}`}>
+                        {getAvgQuizScore(course)}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex items-center justify-between">
+                    <div className="w-full bg-white border-2 border-black h-4 mr-4 relative">
+                      <div className={`absolute left-0 top-0 h-full border-r-2 border-black ${accentColor}`} style={{ width: `${getCourseProgress(course)}%` }} />
+                    </div>
+                    <span className="text-sm font-black uppercase tracking-wider text-black">{getCourseProgress(course)}%</span>
                   </div>
                 </Link>
               );
