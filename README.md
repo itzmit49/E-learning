@@ -11,7 +11,7 @@ FlashForge is a lightweight flashcard generator and study app. Upload PDFs or cr
 ## Tech stack
 - Backend: Node.js, Express, Mongoose
 - Frontend: React (Vite)
-- AI integration: `@google/generative-ai` (Gemini model)
+- AI integration: NVIDIA NIM Api
 
 ## Repository structure
 
