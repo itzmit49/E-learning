@@ -1,4 +1,4 @@
-(The file `c:\Users\mit\OneDrive\Desktop\FlashForge\README.md` exists, but is empty)
+
 # FlashForge
 
 FlashForge is a lightweight flashcard generator and study app. Upload PDFs or create decks manually, then study using generated flashcards. The project includes a Node.js + Express backend (with Mongoose) and a Vite + React frontend.
